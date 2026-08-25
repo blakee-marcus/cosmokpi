@@ -1,4 +1,4 @@
-# cOSmo Employee KPI Dashboard
+# CosmoKPI — GMIT Command Center
 
 [![CI](https://github.com/blakee-marcus/cosmokpi/actions/workflows/ci.yml/badge.svg)](https://github.com/blakee-marcus/cosmokpi/actions/workflows/ci.yml)
 [![Next.js](https://img.shields.io/badge/Next.js-16.2.4-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -6,32 +6,37 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Local First](https://img.shields.io/badge/data-localStorage_only-2E69FF)](#privacy-model)
 
-A local-first KPI dashboard for reviewing weekly cOSmo employee KPI CSV exports and generating a Frontline Newsletter-ready KPI table.
+A local-first **GMIT command center** for The Escape Game leadership. It encodes Blake's
+Obsidian vault — the five Gs (Guides, Guests, Games, Guardrails, Gold), store KPIs, and the
+GM Operating Cadence — into a fast, private leadership dashboard, and still imports weekly
+cOSmo FLTM CSV exports for guide-level KPI review.
 
-The app is designed for store leadership workflows where employee KPI data should remain in the browser. CSV reports are parsed client-side, saved to `localStorage`, and exported from the dashboard as a PNG for internal newsletter use.
+The app is designed for store leadership workflows where employee KPI data should remain in
+the browser. CSV reports are parsed client-side, saved to `localStorage`, and exported from
+the dashboard as a PNG for internal newsletter use.
 
 ## Purpose
 
-Store leaders need a fast, repeatable way to turn weekly cOSmo exports into useful KPI visibility. This project supports that workflow by giving developers a clear technical foundation for upload validation, local report storage, KPI calculation, dashboard review, and newsletter export generation.
+Help a GMIT own the five things a GM owns, keep the operating cadence, and review guide
+KPIs — all from local data, with the vault as the domain source of truth.
 
 Primary outcomes:
 
-- Convert weekly cOSmo CSV exports into structured local reports.
-- Surface store-level and employee-level KPI performance.
-- Support coaching, follow-up, and celebration through clear data presentation.
-- Generate a clean Frontline Newsletter KPI export without adding cloud storage or external data services.
+- Surface the 5 Gs as a daily command center (`/`).
+- Render the GM Operating Cadence as a self-audit view (`/cadence`).
+- Convert weekly cOSmo CSV exports into structured local reports (`/dashboard`).
+- Generate a clean Frontline Newsletter KPI export without cloud storage.
 
 ## Features
 
-- Upload weekly cOSmo employee KPI CSV exports in the browser.
-- Assign a report week manually because cOSmo exports do not include a reliable week/date field.
-- Validate required CSV columns before saving a report.
-- Save weekly reports to browser `localStorage`.
-- Review store-level KPI totals against current goals.
-- Review employee-level KPI performance.
-- Search, sort, and compare weekly performance.
-- Highlight strong performance and coaching opportunities.
-- Export a newsletter-ready PNG table for the Frontline Newsletter KPI section.
+- **GMIT Command Center** (`/`): the five Gs overview, today's cadence actions, store KPI
+  snapshot (vault-targeted), GMIT commitments, and key dates — all vault-sourced.
+- **Operating Cadence** (`/cadence`): the full weekly → annual cadence, row-for-row from
+  the vault's Action → Owner → Deadline → Source tables.
+- **Guides KPIs** (`/dashboard`): upload weekly cOSmo employee KPI CSV exports, validate
+  required columns, save to `localStorage`, review store/employee KPIs, and export a
+  newsletter-ready PNG.
+- No backend, no auth, no cloud sync, no employee data leaving the browser.
 
 ## Tech Stack
 
@@ -46,7 +51,16 @@ Primary outcomes:
 
 ## Architecture
 
-The app runs as a client-first dashboard. CSV files are parsed in the browser, normalized into typed report data, stored locally, and rendered on the dashboard. The export flow uses browser canvas APIs to generate a PNG from the selected report data.
+Two layers:
+
+1. **`lib/gmit/`** — pure, typed, fully-tested domain logic encoding the vault (5 Gs,
+   store KPIs, cadence, GMIT commitments). No PII, no network, no browser APIs. See
+   `docs/vault-to-code-map.md` for the vault → code traceability map.
+2. **cOSmo engine** (`lib/csv-parser.ts`, `lib/homepage/*`, `lib/dashboard/*`) — the
+   local-first CSV import/validation/storage/metrics/export pipeline.
+
+The app runs as a client-first dashboard. CSV files are parsed in the browser, normalized
+into typed report data, stored locally, and rendered on the dashboard.
 
 Current architecture constraints:
 

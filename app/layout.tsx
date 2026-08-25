@@ -6,10 +6,10 @@ import { MotionProvider } from '@/components/motion/MotionProvider';
 import { AppHeader } from '@/components/ui/AppHeader';
 import './globals.css';
 
-const APP_NAME = 'TEG KPI Clarity';
+const APP_NAME = 'CosmoKPI — GMIT Command Center';
 
 const APP_DESCRIPTION =
-  'Import cOSmo KPI exports, review weekly team performance, and turn KPI data into clear leadership follow-through.';
+  'A local-first GMIT command center: the five Gs, store KPIs, and operating cadence wired to your Obsidian vault, plus cOSmo guide KPI imports.';
 
 export const metadata: Metadata = {
   title: {

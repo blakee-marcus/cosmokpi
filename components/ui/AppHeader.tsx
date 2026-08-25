@@ -13,14 +13,20 @@ type NavItem = Readonly<{
 const navItems: NavItem[] = [
   {
     href: '/',
-    label: 'Import',
-    eyebrow: 'Add data',
+    label: 'Command Center',
+    eyebrow: '5 Gs + today',
     isActive: (pathname) => pathname === '/',
   },
   {
+    href: '/cadence',
+    label: 'Operating Cadence',
+    eyebrow: 'GM rhythm',
+    isActive: (pathname) => pathname.startsWith('/cadence'),
+  },
+  {
     href: '/dashboard',
-    label: 'Dashboard',
-    eyebrow: 'Review KPIs',
+    label: 'Guides KPIs',
+    eyebrow: 'cOSmo CSV',
     isActive: (pathname) => pathname.startsWith('/dashboard'),
   },
 ];
