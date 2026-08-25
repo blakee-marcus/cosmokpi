@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 import {
@@ -36,7 +37,13 @@ const G_ACCENT: Record<string, string> = {
 };
 
 export default function CommandCenter() {
-  const today = new Date();
+  const [today, setToday] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => setToday(new Date()), 60_000);
+    return () => clearInterval(interval);
+  }, []);
+
   const todayActions = getActionsForDate(today);
   const recurring = getRecurringActions();
   const grouped = groupKpisByG();
