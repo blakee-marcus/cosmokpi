@@ -1,125 +1,86 @@
-# CosmoKPI — GMIT Command Center
+# TEG KPI Clarity · CosmoKPI
 
-[![CI](https://github.com/blakee-marcus/cosmokpi/actions/workflows/ci.yml/badge.svg)](https://github.com/blakee-marcus/cosmokpi/actions/workflows/ci.yml)
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.4-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![cOSmo KPI Quality Gate](https://github.com/blakee-marcus/cosmokpi/actions/workflows/ci.yml/badge.svg)](https://github.com/blakee-marcus/cosmokpi/actions/workflows/ci.yml)
+[![Next.js](https://img.shields.io/badge/Next.js-16.2.7-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.4-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node](https://img.shields.io/badge/Node-22.14.0-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Local First](https://img.shields.io/badge/data-localStorage_only-2E69FF)](#privacy-model)
 
-A local-first **GMIT command center** for The Escape Game leadership. It encodes Blake's
-Obsidian vault — the five Gs (Guides, Guests, Games, Guardrails, Gold), store KPIs, and the
-GM Operating Cadence — into a fast, private leadership dashboard, and still imports weekly
-cOSmo FLTM CSV exports for guide-level KPI review.
+A local-first leadership dashboard for The Escape Game GMITs. It turns Blake’s Obsidian
+vault — the five Gs, store KPIs, and GM operating cadence — into a fast, private web app,
+and still imports weekly cOSmo FLTM CSV exports for guide-level KPI review.
 
-The app is designed for store leadership workflows where employee KPI data should remain in
-the browser. CSV reports are parsed client-side, saved to `localStorage`, and exported from
-the dashboard as a PNG for internal newsletter use.
+[Command Center](#command-center) · [Operating Cadence](#operating-cadence) · [Guides KPIs](#guides-kpis) · [Local Setup](#local-development)
 
-## Purpose
+---
 
-Help a GMIT own the five things a GM owns, keep the operating cadence, and review guide
-KPIs — all from local data, with the vault as the domain source of truth.
+## What it is
 
-Primary outcomes:
+TEG KPI Clarity gives store leadership three views in one static Next.js app:
 
-- Surface the 5 Gs as a daily command center (`/`).
-- Render the GM Operating Cadence as a self-audit view (`/cadence`).
-- Convert weekly cOSmo CSV exports into structured local reports (`/dashboard`).
-- Generate a clean Frontline Newsletter KPI export without cloud storage.
+- **Command Center** (`/`) — the five things a GM owns, today’s cadence actions, a store KPI snapshot, and GMIT commitments.
+- **Operating Cadence** (`/cadence`) — the weekly → annual cadence, row-for-row from the vault.
+- **Guides KPIs** (`/dashboard`) — weekly cOSmo employee KPI CSV imports, local storage, store/employee KPI review, and a Frontline Newsletter PNG export.
 
-## Features
+Everything stays in the browser. No backend, no auth, no cloud sync, no employee data leaving the device.
 
-- **GMIT Command Center** (`/`): the five Gs overview, today's cadence actions, store KPI
-  snapshot (vault-targeted), GMIT commitments, and key dates — all vault-sourced.
-- **Operating Cadence** (`/cadence`): the full weekly → annual cadence, row-for-row from
-  the vault's Action → Owner → Deadline → Source tables.
-- **Guides KPIs** (`/dashboard`): upload weekly cOSmo employee KPI CSV exports, validate
-  required columns, save to `localStorage`, review store/employee KPIs, and export a
-  newsletter-ready PNG.
-- No backend, no auth, no cloud sync, no employee data leaving the browser.
+## Why it exists
 
-## Tech Stack
+| Without | With |
+|---|---|
+| Vault notes checked one by one | 5 Gs, cadence, and commitments in one daily view |
+| Manual spreadsheet KPI cleanup | Validated CSV import, normalized percentages, stored locally |
+| Screenshot-and-crop newsletter tables | Canvas-generated PNG sized for the FLNL Store KPI Performance page |
+| Guesswork about what changed week to week | Week-over-week progress, coaching focus, and biggest-win cards |
 
-- Next.js App Router
-- React
-- TypeScript
+## Current routes
+
+### Command Center
+
+Landing view at `/`. Surfaces the 5 Gs (Guides, Guests, Games, Guardrails, Gold), today’s
+cadence actions, a store KPI snapshot with vault-defined targets, GMIT commitments, key
+dates, and recurring actions. The source of truth is `lib/gmit/`, which maps directly to
+vault docs.
+
+### Operating Cadence
+
+Full cadence view at `/cadence`. Lists each weekday’s actions plus recurring weekly,
+bi-weekly, monthly, quarterly, and annual actions, preserving the vault’s Action → Owner →
+Deadline → Source shape.
+
+### Guides KPIs
+
+Dashboard at `/dashboard`. Reads reports saved under the `employee-kpi-dashboard:v1`
+localStorage key and shows:
+
+- Store-level totals and KPI rates
+- Week-over-week progress
+- Performance coaching focus and a copyable action plan
+- Searchable, sortable employee table
+- Newsletter-ready PNG export
+
+> **Current wiring note:** the upload engine (`lib/homepage/*`, `lib/csv-parser.ts`,
+> `components/homepage/*`) is unit-tested, but the upload UI is not wired into a page route
+> in the current build. The dashboard empty state links to `/`, which today renders the
+> Command Center. Re-connecting the upload flow is the next product step.
+
+## Tech stack
+
+- Next.js 16 App Router (static export)
+- React 19
+- TypeScript 5
 - Tailwind CSS 4
-- Browser `localStorage`
-- Browser `canvas` API for PNG export
-- Vercel Web Analytics for route-level page views and privacy-safe workflow events
+- Geist + Geist Mono via `next/font/google`
+- Browser `localStorage` for persistence
+- Browser `canvas` for PNG export
+- `@vercel/analytics` for privacy-safe workflow events only
 - npm with checked-in `package-lock.json`
 
-## Architecture
+## Local development
 
-Two layers:
-
-1. **`lib/gmit/`** — pure, typed, fully-tested domain logic encoding the vault (5 Gs,
-   store KPIs, cadence, GMIT commitments). No PII, no network, no browser APIs. See
-   `docs/vault-to-code-map.md` for the vault → code traceability map.
-2. **cOSmo engine** (`lib/csv-parser.ts`, `lib/homepage/*`, `lib/dashboard/*`) — the
-   local-first CSV import/validation/storage/metrics/export pipeline.
-
-The app runs as a client-first dashboard. CSV files are parsed in the browser, normalized
-into typed report data, stored locally, and rendered on the dashboard.
-
-Current architecture constraints:
-
-- No backend database.
-- No authentication layer.
-- Vercel Web Analytics is limited to page-level route visits and privacy-safe workflow events.
-- No server-side employee KPI reporting.
-- No external storage for uploaded CSV data.
-- No employee KPI values in URLs, logs, cookies, analytics events, or deployment output.
-
-Any change to those constraints should be reviewed as a product and architecture decision before implementation.
-
-## Privacy Model
-
-Employee KPI data stays on the device.
-
-- CSV files are parsed in the browser.
-- Weekly report data is saved under `employee-kpi-dashboard:v1` in `localStorage`.
-- Uploaded reports are excluded from GitHub Actions, Vercel storage, custom analytics events, cookies, URLs, logs, and external services.
-- Vercel Web Analytics may record route visits such as `/` and `/dashboard` plus privacy-safe workflow events, but must not receive uploaded CSV contents, employee names, KPI values, search terms, week IDs, `localStorage` data, or export contents.
-- CI validates source code only.
-
-Keep this model intact unless the product direction intentionally changes. Any cloud persistence, KPI-specific analytics, authentication, or server-side reporting should be treated as a major scope change.
-
-## Impact Analytics
-
-Analytics are intended to help demonstrate leadership workflow impact without exposing employee KPI data.
-
-Tracked events:
-
-- `KPI Report Upload Started`
-- `KPI Report Upload Rejected`
-- `KPI Report Upload Failed`
-- `KPI Report Saved`
-- `Dashboard View Mode Changed`
-- `Dashboard Period Changed`
-- `Dashboard Search Used`
-- `Dashboard Sort Changed`
-- `FLNL Export Downloaded`
-
-These events can show dashboard adoption, successful report processing, manager review behavior, and newsletter export usage. Event properties are limited to safe workflow metadata such as upload source, report type, failure category, dashboard view mode, sort key, and export format.
-
-## Project Structure
-
-```text
-app/
-  layout.tsx            Global metadata and app shell
-  page.tsx              Upload-first homepage, CSV parser, validation, localStorage write path
-  dashboard/page.tsx    Dashboard, localStorage read path, KPI calculations, table, PNG export
-  globals.css           Tailwind theme tokens and shared utility classes
-
-.github/
-  workflows/ci.yml      Lint, typecheck, and build gate
-  dependabot.yml        Weekly npm and GitHub Actions updates
-```
-
-## Local Development
-
-Use npm with the checked-in `package-lock.json`. The runtime source of truth is `.nvmrc`, currently Node `22.14.0`; `package.json` also declares the supported engine range as Node `>=22 <23` and the expected package manager as npm `10.9.2`.
+The runtime source of truth is `.nvmrc` (Node `22.14.0`). `package.json` also declares
+`node: ">=22 <23"` and `packageManager: "npm@10.9.2"`.
 
 ```bash
 nvm use
@@ -127,62 +88,100 @@ npm ci
 npm run dev
 ```
 
-Do not use Yarn, pnpm, or ad hoc installs for this repo. If local commands warn about an unsupported Node version, switch back to `nvm use` before reinstalling or verifying.
+Open the app at `http://localhost:3000`.
 
-If `nvm use` is unavailable on this machine, Homebrew Node 22 can be used explicitly:
+Use the same lockfile and package manager in CI and locally. Do not switch to Yarn or pnpm
+without updating the repository configuration.
 
-```bash
-PATH=/opt/homebrew/opt/node@22/bin:$PATH npm run check
-```
-
-Open the app locally:
-
-```text
-http://localhost:3000
-```
-
-Upload a cOSmo KPI CSV from the homepage. After at least one report is saved locally, open:
-
-```text
-http://localhost:3000/dashboard
-```
-
-## Quality Commands
+## Quality commands
 
 ```bash
-npm run test
-npm run lint
-npm run typecheck
-npm run build
-npm run check
+npm run test      # Vitest unit tests — 86 tests covering GMIT domain + cOSmo engine
+npm run lint      # ESLint
+npm run typecheck # tsc --noEmit
+npm run build     # production static export
+npm run check     # lint + typecheck + build (same sequence as CI)
 ```
 
-`npm run test` runs focused Vitest unit tests for business logic. `npm run check` runs linting, TypeScript validation, and the production Next.js build in the same order used by CI.
+`npm run check` is the fastest way to reproduce the CI gate locally.
 
-## Data Contract
+## Architecture
 
-The app currently stores version 1 report data under this key:
+Three logical layers:
 
-```ts
-const STORAGE_KEY = "employee-kpi-dashboard:v1";
+1. **`lib/gmit/`** — pure, typed, fully-tested domain logic encoded from the Obsidian vault.
+   No employee data, no network calls, no browser APIs. See
+   [`docs/vault-to-code-map.md`](./docs/vault-to-code-map.md) for the vault → code trace.
+2. **`lib/csv-parser.ts` + `lib/homepage/*`** — local-first CSV import, validation, storage
+   write, and migration helpers.
+3. **`lib/dashboard/*` + `components/dashboard/*`** — localStorage read, metrics, rankings,
+   coaching model, table, and newsletter export.
+
+The app is built as a static export (`output: 'export'` in `next.config.ts`) and ships no
+backend, database, authentication, server actions, or remote logging.
+
+## Privacy model
+
+Employee KPI data stays on the device:
+
+- CSV contents are parsed in the browser.
+- Weekly reports are stored under `employee-kpi-dashboard:v1` in `localStorage`.
+- No uploaded data goes to GitHub Actions, Vercel storage, custom analytics events, cookies, URLs, logs, or external services.
+- `@vercel/analytics` tracks only route-level visits and privacy-safe workflow metadata; it never receives employee names, KPI values, search terms, week IDs, `localStorage` contents, or export contents.
+
+Keep this model intact unless the product direction intentionally changes.
+
+## Analytics events
+
+Workflow events are tracked to understand dashboard adoption without exposing employee data:
+
+- `KPI Report Upload Started`
+- `KPI Report Upload Rejected` / `KPI Report Upload Failed`
+- `KPI Report Validated` / `KPI Report Saved` / `KPI Report Import Canceled`
+- `Dashboard View Mode Changed` / `Dashboard Period Changed`
+- `Dashboard Search Used` / `Dashboard Sort Changed`
+- `FLNL Export Downloaded`
+- `Leadership Action Plan Copied`
+
+Event properties are limited to safe metadata such as upload source, failure category, view mode, sort key, and export format.
+
+## Project structure
+
+```text
+app/
+  layout.tsx            Global metadata, Geist fonts, app shell
+  page.tsx              Command Center (5 Gs, cadence snapshot, KPI snapshot)
+  cadence/page.tsx      Full GM Operating Cadence view
+  dashboard/page.tsx    Guide KPI dashboard, localStorage read path, export
+  globals.css           Tailwind theme tokens and TEG brand colors
+
+components/
+  dashboard/            Dashboard cards, table, export, coaching UI
+  homepage/             Upload UI components (currently not wired to a page)
+  motion/               Motion provider
+  ui/                   App header and shared chrome
+
+lib/
+  gmit/                 Vault-encoded domain logic (5 Gs, cadence, KPIs, commitments)
+  csv-parser.ts         cOSmo CSV parsing and validation
+  csv-detection.ts      Report-type detection
+  csv-merger.ts         Employee row merging and store totals
+  homepage/             Import session, storage write, migration helpers
+  dashboard/            Storage read, metrics, coaching, table, export
+  analytics.ts          Vercel Analytics event definitions
+  brand.ts              TEG canvas / brand constants
+
+.github/workflows/ci.yml    Lint, typecheck, build quality gate
+.github/dependabot.yml      Weekly npm + GitHub Actions updates
+docs/vault-to-code-map.md   Traceability from Obsidian vault to code
 ```
 
-Stored reports include:
-
-- Report week
-- Source filename
-- Upload timestamp
-- Store totals
-- Employee rows
-
-Preserve backwards compatibility for existing `version: 1` data if the storage shape changes.
-
-## CSV Contract
+## CSV contract
 
 Required cOSmo columns:
 
 ```ts
-const REQUIRED_COLUMNS = [
+[
   "name",
   "storeName",
   "role",
@@ -198,22 +197,19 @@ const REQUIRED_COLUMNS = [
   "reviewsAskedPercent",
   "sharedReplayPercent",
   "previewsPercent",
-];
+]
 ```
 
-Parser requirements:
+Parser behavior:
 
-- Support standard CSV quoting.
-- Trim headers and cell values.
-- Strip a UTF-8 BOM from the first header.
-- Convert numeric KPI fields to numbers.
-- Treat missing numeric values as `0`.
-- Show clear errors for missing columns or empty employee data.
-- Normalize percentage display when cOSmo sends decimals such as `0.92` instead of `92`.
+- Standard CSV quoting, trimmed headers and cells, UTF-8 BOM stripped.
+- Numeric KPI fields converted to numbers; missing values treated as `0`.
+- Percent values normalized whether cOSmo sends `92` or `0.92`.
+- Clear errors for missing columns or empty employee data.
 
-## KPI Rules
+## KPI rules
 
-Current goal constants:
+Current goals:
 
 ```ts
 const KPI_GOALS = {
@@ -227,52 +223,31 @@ const KPI_GOALS = {
 Store-level calculations:
 
 ```ts
-replayPercent = (replaysSold / guests) * 100;
+replayPercent      = (replaysSold / guests) * 100;
 reviewsAskedPercent = (reviewsAsked / totalGames) * 100;
 sharedReplayPercent = (sharedReplay / totalGames) * 100;
-previewsPercent = (afterGamePreviews / totalGames) * 100;
+previewsPercent    = (afterGamePreviews / totalGames) * 100;
 ```
 
-Employee rows display the percentage values provided by cOSmo.
+Employee rows display the normalized percentage values provided by cOSmo. Rankings use a
+minimum sample size of `5` games to avoid over-weighting tiny samples.
 
-Rankings use this minimum sample size:
+## Frontline Newsletter PNG export
 
-```ts
-const MINIMUM_GAMES_FOR_RANKING = 5;
-```
+The dashboard exports a newsletter-ready PNG from the browser canvas:
 
-This keeps very small samples from dominating the ranking views.
+- Title: `FRONTLINE KPI SNAPSHOT` + store label + report week
+- Columns: Team Member, # Games, # Guests, Replay %, Review Ask %, Preview %
+- Goal-based color coding for KPI cells
+- Summary cards for biggest win, biggest focus, games hosted, guests served
+- Filename format: `flnl-kpi-{store-slug}-{week-start}.png`
 
-## Frontline Newsletter PNG Export
+Shared replay is excluded from the export because the current newsletter table format uses
+Replay %, Review Ask %, and Preview %.
 
-The dashboard exports a newsletter-ready PNG from the browser.
+## CI / CD
 
-The export includes:
-
-- Store KPI Performance title
-- Team Member
-- # of Games
-- # of Guests
-- Replay %
-- Review Ask %
-- Preview %
-
-Export rules:
-
-- Team members display by first name.
-- KPI values use goal-based color coding.
-- Shared replay is excluded because the current newsletter table format uses Replay %, Review Ask %, and Preview %.
-- Filenames follow this format:
-
-```text
-flnl-kpi-las-vegas-2026-04-20.png
-```
-
-## CI/CD
-
-The repository uses a lean cOSmo KPI quality gate: GitHub Actions validates source code, and Vercel Git handles deployments. The pipeline does not upload CSV files, export artifacts, use deployment tokens, or handle employee KPI data.
-
-GitHub Actions runs on pull requests, pushes to `main`, and manual workflow dispatches. The quality gate installs from the lockfile with Node from `.nvmrc`, then runs:
+GitHub Actions runs on pull requests, pushes to `main`, and manual workflow dispatches:
 
 ```bash
 npm ci
@@ -281,76 +256,43 @@ npm run typecheck
 npm run build
 ```
 
-`npm run check` runs the same lint, typecheck, and production build sequence locally.
+The pipeline validates source code only; it never uploads CSVs, handles export artifacts, or
+touches employee KPI data.
 
-Recommended Vercel Git deployment path:
+Vercel Git is the assumed deployment path: pull requests create preview deployments, and
+merges to `main` create production deployments. No `VERCEL_TOKEN` secrets are required for
+that setup. The app is exported as static HTML, so confirm preview deployments do not
+contain real employee data in logs or screenshots.
 
-- Pull requests create preview deployments.
-- Merges or pushes to `main` create production deployments.
-- GitHub Actions does not need `VERCEL_TOKEN`, `VERCEL_ORG_ID`, or `VERCEL_PROJECT_ID` secrets for this setup.
-- Use Vercel Deployment Protection if preview or production URLs should be limited to approved viewers.
+## Dependency updates
 
-Recommended branch protection for `main`:
+Dependabot checks npm packages and GitHub Actions weekly. Updates are grouped by Next.js,
+React, tooling, and GitHub Actions.
 
-- Require pull requests before merge.
-- Require the cOSmo KPI Quality Gate check.
-- Require Vercel deployment checks if Vercel exposes them on the repository.
-- Block force pushes.
+## Product direction
 
-Release and rollback expectations:
+Keep the app focused on weekly KPI review, leadership visibility, and Frontline Newsletter
+export support.
 
-- Review the Vercel preview before merging.
-- Confirm no real employee KPI data appears in preview testing, logs, or shared screenshots.
-- Roll back production by reverting the merged commit or promoting the previous stable Vercel deployment.
+Reasonable next steps:
 
-## Dependency Updates
+- Re-connect the CSV upload UI to a route (likely `/` or `/dashboard`).
+- Add week-to-week comparisons and clearer coaching/celebration signals.
+- Improve empty states, validation messages, and export polish.
+- Add safer local data migration handling if the storage shape ever changes.
 
-Dependabot checks npm packages and GitHub Actions weekly.
-
-Updates are grouped by:
-
-- Next.js
-- React
-- Tooling
-- GitHub Actions
-
-## Contributor Notes
-
-Implementation guardrails:
-
-- Keep browser-only APIs inside client components or guard them with `typeof window !== "undefined"`.
-- Do not log full employee rows.
-- Do not place employee KPI data in URLs.
-- Maintain the local-first data model unless the product direction changes.
-- Preserve the manual report week selector unless cOSmo starts exporting a reliable date field.
-- Keep the Frontline Newsletter export format stable while improving dashboard visuals.
-- Prefer small helpers for parsing, formatting, ranking, and exporting.
-- Run `npm run check` before opening a pull request.
-
-## Product Direction
-
-Keep the app focused on weekly KPI review, leadership visibility, and Frontline Newsletter export support.
-
-Recommended additions:
-
-- Better week-to-week comparisons
-- Clearer coaching and celebration indicators
-- Improved empty states and validation messages
-- Stronger export polish
-- Safer local data migration handling
-
-Avoid adding:
+Avoid:
 
 - HR-style performance records
 - Payroll logic
-- Cloud sync
-- Authentication
-- KPI-specific analytics events
+- Cloud sync or authentication
+- KPI-specific analytics events that expose employee data
 - Long-term employee recordkeeping
-- Features that make the tool feel punitive instead of coaching-oriented
+- Features that make the tool feel punitive
 
 ## License
 
-Personal/internal portfolio project by Blake Marcus.
-
-This repository references operational workflows from The Escape Game. Keep any future implementation aligned with the local-first privacy model and developer guardrails documented above.
+This repository does not include a `LICENSE` file. It is a personal/internal portfolio project
+by Blake Marcus and references operational workflows from The Escape Game. Keep any future
+implementation aligned with the local-first privacy model and developer guardrails documented
+in this README and `AGENTS.md`.
